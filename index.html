@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: sans-serif; margin: 28px; background: #fff; color: #000; }
+    .badge { background: #000; color: #fff; padding: 4px 10px; font-weight: bold; font-size: 16px; display: inline-block; }
+    h1 { font-size: 36px; margin: 8px 0 4px 0; }
+    .sub { font-size: 20px; border-bottom: 3px solid #000; padding-bottom: 12px; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .heure { font-size: 64px; font-weight: bold; line-height: 1.1; }
+    .dest { font-size: 18px; text-decoration: underline; }
+    .type { font-size: 15px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="badge">STAR • LIGNE 77</div>
+  <h1>Arrêt Beausoleil</h1>
+  <div class="sub">Direction Rennes (Villejean)</div>
+  <div id="horaires" class="grid">Chargement...</div>
+
+  <script>
+    fetch("https://star.fr")
+      .then(r => r.json())
+      .then(data => {
+        const list = data.results || [];
+        const box = document.getElementById("horaires");
+        if (!list.length) { box.innerHTML = "<h2>Aucun bus prévu</h2>"; return; }
+        box.innerHTML = list.map(b => {
+          const h = new Date(b.depart).toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris"});
+          const p = b.precision === "Temps réel" ? "● Temps réel" : "○ Horaire théorique";
+          return `<div><div class="heure">${h}</div><div class="dest">Vers ${b.destination}</div><div class="type">${p}</div></div>`;
+        }).join("");
+      });
+  </script>
+</body>
+</html>
