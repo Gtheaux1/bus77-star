@@ -20,19 +20,30 @@
   <div id="horaires" class="grid">Chargement...</div>
 
   <script>
-    const host = "data.explore.star.fr";
-    const path = "/api/explore/v2.1/catalog/datasets/tco-bus-circulation-passages-tr/records?where=nomcourtligne%3D%2277%22%20AND%20nomarret%3D%22Beausoleil%22%20AND%20sens%3D1&order_by=depart%20ASC&limit=4";
-    fetch("https://" + host + path)
+    const base = "https://star.fr";
+    const query = "?where=nomcourtligne%3D%2277%22%20AND%20nomarret%3D%22Beausoleil%22%20AND%20sens%3D1&order_by=depart%20ASC&limit=4";
+
+    fetch(base + query)
       .then(r => r.json())
       .then(data => {
         const list = data.results || [];
         const box = document.getElementById("horaires");
-        if (!list.length) { box.innerHTML = "<h2>Aucun bus prévu</h2>"; return; }
+        if (!list.length) {
+          box.innerHTML = "<h2>Aucun bus prévu</h2>";
+          return;
+        }
         box.innerHTML = list.map(b => {
-          const h = new Date(b.depart).toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris"});
+          const h = new Date(b.depart).toLocaleTimeString("fr-FR", {
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZone: "Europe/Paris"
+          });
           const p = b.precision === "Temps réel" ? "● Temps réel" : "○ Horaire théorique";
           return `<div><div class="heure">${h}</div><div class="dest">Vers ${b.destination}</div><div class="type">${p}</div></div>`;
         }).join("");
+      })
+      .catch(err => {
+        document.getElementById("horaires").innerHTML = "Erreur : " + err.message;
       });
   </script>
 </body>
