@@ -20,7 +20,9 @@
   <div id="horaires" class="grid">Chargement...</div>
 
   <script>
-    fetch("https://star.fr")
+    const host = "data.explore.star.fr";
+    const path = "/api/explore/v2.1/catalog/datasets/tco-bus-circulation-passages-tr/records?where=nomcourtligne%3D%2277%22%20AND%20nomarret%3D%22Beausoleil%22%20AND%20sens%3D1&order_by=depart%20ASC&limit=4";
+    fetch("https://" + host + path)
       .then(r => r.json())
       .then(data => {
         const list = data.results || [];
